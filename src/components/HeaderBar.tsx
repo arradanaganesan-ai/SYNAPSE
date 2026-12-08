@@ -1,0 +1,180 @@
+import {
+  Activity,
+  ArrowLeft,
+  ClipboardCheck,
+  FlaskConical,
+  LayoutDashboard,
+  Radio,
+  RotateCcw,
+  ShieldCheck,
+  WifiOff,
+} from 'lucide-react';
+import type {
+  DashboardTab,
+  NetworkPrediction,
+  NetworkSimulatorState,
+  NetworkTelemetrySample,
+} from '@/types/synapse';
+
+interface HeaderBarProps {
+  activeTab: DashboardTab;
+  onSelectTab: (tab: DashboardTab) => void;
+  telemetry?: NetworkTelemetrySample;
+  prediction: NetworkPrediction;
+  simulator: NetworkSimulatorState;
+  onResetWorkspace: () => void;
+  /** Returns to the marketing site (`#/`). */
+  onNavigateSite: () => void;
+}
+
+export function HeaderBar({
+  activeTab,
+  onSelectTab,
+  telemetry,
+  prediction,
+  simulator,
+  onResetWorkspace,
+  onNavigateSite,
+}: HeaderBarProps) {
+  const isOnline = telemetry?.online ?? true;
+  const isSimulated = simulator.enabled;
+
+  const statusPill = !isOnline
+    ? {
+        label: 'OFFLINE SURVIVAL',
+        cls: 'border-clay/50 bg-clay/15 text-clay',
+        dot: 'bg-clay',
+      }
+    : prediction.riskLevel === 'critical'
+      ? {
+          label: 'CRITICAL RISK',
+          cls: 'border-clay/50 bg-clay/15 text-clay',
+          dot: 'bg-clay animate-ping',
+        }
+      : prediction.riskLevel === 'elevated'
+        ? {
+            label: 'DEGRADATION RISK',
+            cls: 'border-ochre/50 bg-ochre/15 text-ochre',
+            dot: 'bg-ochre',
+          }
+        : {
+            label: 'SYSTEM NOMINAL',
+            cls: 'border-sage/45 bg-sage/12 text-sage',
+            dot: 'bg-sage signal-dot',
+          };
+
+  const navItems: { id: DashboardTab; label: string; icon: typeof LayoutDashboard }[] = [
+    { id: 'overview', label: 'Command Dashboard', icon: LayoutDashboard },
+    { id: 'fieldkit', label: 'FieldKit App', icon: ClipboardCheck },
+    { id: 'benchmark', label: 'Benchmark Lab', icon: FlaskConical },
+  ];
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-hairline bg-obsidian/95 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onNavigateSite}
+            title="Back to the SYNAPSE site"
+            className="flex items-center gap-1.5 rounded-sm border border-hairline px-2 py-1.5 font-mono text-[10px] tracking-[0.12em] text-ash uppercase transition-colors hover:border-mint-dim hover:text-mint"
+          >
+            <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+            Site
+          </button>
+
+          <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-hairline bg-graphite">
+            <ShieldCheck className="h-4 w-4 text-mint" aria-hidden="true" />
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-display text-[15px] font-semibold tracking-[0.2em] text-warmgrey">
+                SYNAPSE
+              </span>
+              <span className="rounded-sm border border-hairline-strong bg-graphite px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.1em] text-ash">
+                FIELDKIT v0.1
+              </span>
+            </div>
+            <p className="text-[11px] text-ash-dim">
+              Predict. Protect. Recover.
+              <span className="hidden sm:inline"> — User-Work Survival Intelligence</span>
+            </p>
+          </div>
+        </div>
+
+        <nav
+          aria-label="Dashboard"
+          className="flex items-center gap-0.5 rounded-sm border border-hairline bg-graphite-2 p-1"
+        >
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectTab(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex items-center gap-1.5 rounded-sm px-3 py-1.5 font-display text-[12px] tracking-tight transition-colors duration-150 ${
+                  active
+                    ? 'bg-mint text-obsidian'
+                    : 'text-ash hover:bg-graphite hover:text-warmgrey'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.1em] ${
+              isSimulated
+                ? 'border-ochre/50 bg-ochre/12 text-ochre'
+                : 'border-sage/45 bg-sage/12 text-sage'
+            }`}
+            title={
+              isSimulated
+                ? 'Telemetry is generated by the Interactive Outage Simulator'
+                : 'Telemetry is sampled from live browser connectivity probes'
+            }
+          >
+            {isSimulated ? (
+              <Activity className="h-3 w-3" aria-hidden="true" />
+            ) : (
+              <Radio className="h-3 w-3" aria-hidden="true" />
+            )}
+            <span>{isSimulated ? 'SIMULATED FEED' : 'LIVE PROBE'}</span>
+          </span>
+
+          <span
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] font-medium tracking-[0.1em] ${statusPill.cls}`}
+          >
+            {!isOnline ? (
+              <WifiOff className="h-3 w-3" aria-hidden="true" />
+            ) : (
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 rounded-full ${statusPill.dot}`}
+              />
+            )}
+            <span>{statusPill.label}</span>
+          </span>
+
+          <button
+            type="button"
+            onClick={onResetWorkspace}
+            title="Reset workspace tasks, reports, and simulator"
+            className="flex items-center gap-1 rounded-sm border border-hairline bg-graphite-2 px-2.5 py-1.5 font-mono text-[11px] text-ash transition-colors hover:border-hairline-strong hover:text-warmgrey"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Reset</span>
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}

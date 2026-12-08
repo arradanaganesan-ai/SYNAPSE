@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101214" />
+    <meta
+      name="description"
+      content="SYNAPSE predicts network degradation and protects unfinished work before connectivity fails. The User-Work Survival Engine — Predict. Protect. Recover."
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>SYNAPSE — The User-Work Survival Engine</title>
+
+    <!--
+      Self-hosted webfonts (public/fonts). Local hosting keeps typography intact
+      when the service worker serves the app shell offline. Preload only the two
+      faces that carry above-the-fold content to avoid render-blocking weight.
+    -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/archivo-latin-normal-100-900.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/inter-latin-normal-100-900.woff2" />
+    <link rel="stylesheet" href="/fonts/synapse-fonts.css" />
+  </head>
+  <body class="antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,29 @@
+# Dependencies & Virtual Environments
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Production Builds
+dist/
+dist-ssr/
+
+# Local Databases & Logs
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+*.log
+
+# Environment Files
+.env
+.env.local
+.env.*.local
+
+# OS / Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
